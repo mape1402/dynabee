@@ -1,0 +1,59 @@
+name: Verify DynaBee
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dynabee-verification-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Verification identity only. Private publisher versions come from its own authoritative run.
+      PACKAGE_VERSION: 0.0.0-verify.${{ github.run_id }}.${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify read-only guard and evidence policies
+        run: python -m unittest discover -s eng/tests -v
+      - name: Restore with complete NuGet audit
+        run: python eng/verify.py restore
+      - name: Build every solution project
+        run: python eng/verify.py build
+      - name: Test all frameworks and enforce both 99 percent coverage gates
+        run: python eng/verify.py test
+      - name: Run analyzers
+        run: python eng/verify.py analyzers
+      - name: Require complete restored dependency and vulnerability evidence
+        run: python eng/audit.py
+      - name: Retain verification evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            artifacts/coverage/
+            artifacts/test-results/
+            artifacts/security/
+          if-no-files-found: error
