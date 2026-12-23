@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "repository": "mape1402/dynabee",
+  "evaluatedSourceSha": "f9fa5828cacb8be0384b6a3a11673a8b685506eb",
+  "packages": [
+    {
+      "id": "DynaBee",
+      "project": "src/DynaBee/DynaBee.csproj",
+      "kind": "library",
+      "frameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0"
+      ]
+    },
+    {
+      "id": "DynaBee.Testing",
+      "project": "src/DynaBee.Testing/DynaBee.Testing.csproj",
+      "kind": "library",
+      "frameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0"
+      ]
+    }
+  ],
+  "excludedProjects": [
+    "tests/DynaBee.Tests/DynaBee.Tests.csproj",
+    "benchmarks/DynaBee.Benchmarks/DynaBee.Benchmarks.csproj"
+  ],
+  "verificationFrameworks": [
+    "net8.0",
+    "net9.0",
+    "net10.0"
+  ],
+  "coverage": {
+    "lineMinimum": 99,
+    "branchMinimum": 99
+  },
+  "versionProviders": {
+    "preserveMinVer": true,
+    "preserveExplicitDependencyVersions": true,
+    "publicVersionSelected": false
+  },
+  "publicationEnabledByInventory": false
+}
